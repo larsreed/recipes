@@ -62,6 +62,9 @@ export const printStyles = `
         vertical-align: top;
         padding: 0 8px;
     }
+    .recipe .ingredient-cell > :first-child {
+        margin-top: 0;
+    }
     .ingredient-name {
         color: chocolate;
     }
