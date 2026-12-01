@@ -8,6 +8,7 @@ interface RecipeFormProps {
     recipe?: Recipe;
     onCancel: () => void;
     onRecipeSaved: () => void;
+    onOpenRecipe?: (recipe: Recipe) => void;
 }
 
 interface Recipe {
@@ -60,7 +61,7 @@ const predefinedCategories = [
 
 
 
-function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
+function RecipeForm({ recipe, onCancel, onRecipeSaved, onOpenRecipe }: RecipeFormProps) {
     const [name, setName] = useState(recipe?.name || '');
     const [subrecipe, setSubrecipe] = useState(recipe?.subrecipe || false);
     const [subrecipes, setSubrecipes] = useState<Recipe[]>([]);
@@ -170,6 +171,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             setImagePreviewLoadFailed(false);
             setIngredients(recipe.ingredients || []);
             setSubrecipes(recipe.subrecipes || []);
+            setIsDirty(false);
         } else {
             blankRecipe();
         }
@@ -180,7 +182,8 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
     }, [imageFileName]);
 
     useEffect(() => {
-        if (recipe && recipe.subrecipe) {
+        if (recipe && recipe.id) {
+            setMainRecipes([]);
             axios.get(`${config.backendUrl}/api/recipes/references/${recipe.id}`)
                 .then(response => {
                     setMainRecipes(response.data);
@@ -222,6 +225,20 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             window.removeEventListener('keydown', handleKeyDown);
         };
     }, [isDirty, onCancel]);
+
+    const renderRecipeLink = (target: Recipe) => {
+        if (!onOpenRecipe) return target.name;
+        return (
+            <a href="#" title="Open recipe"
+               onClick={(e) => {
+                   e.preventDefault();
+                   if (isDirty && !window.confirm('You have unsaved changes. Do you really want to leave this recipe?')) return;
+                   onOpenRecipe(target);
+               }}>
+                {target.name}
+            </a>
+        );
+    };
 
     const handleChange = <T,>(setter: React.Dispatch<React.SetStateAction<T>>, value: NoInfer<T>) => {
         setter(value);
@@ -762,7 +779,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
                         <tbody>
                         {subrecipes.map((subrecipe, index) => (
                             <tr key={subrecipe.id}>
-                                <td>{subrecipe.name}</td>
+                                <td>{renderRecipeLink(subrecipe)}</td>
                                 <td>
                                     <button type="button" onClick={() => moveSubrecipe(index, index - 1)}
                                             disabled={index === 0}
@@ -812,12 +829,12 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             </div>
 
             {/* Referenced By Section */}
-            {recipe?.subrecipe && mainRecipes.length > 0 && (
+            {recipe && mainRecipes.length > 0 && (
                 <div className="referenced-by">
                     <h3><i className="fas fa-link"></i> Referenced by</h3>
                     <ul>
                         {mainRecipes.map(mainRecipe => (
-                            <li key={mainRecipe.id}>{mainRecipe.name}</li>
+                            <li key={mainRecipe.id}>{renderRecipeLink(mainRecipe)}</li>
                         ))}
                     </ul>
                 </div>
