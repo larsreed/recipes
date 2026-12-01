@@ -6,7 +6,7 @@ import {
 import { saveAs } from 'file-saver';
 import type { Conversion, Recipe, Source, Temperature } from '../../types';
 import { scaledAmount } from '../scaling';
-import { fetchMediaImage, scaleToFit } from './images';
+import { fetchMediaImage, scaleToFit, type DocxImage } from './images';
 import { markdownToDocx, markdownToRuns, unquoteCsv } from './markdown';
 
 export interface BookAppendices {
@@ -200,8 +200,9 @@ const buildRecipeSection = async (recipe: Recipe, topLevel: boolean, ctx: Export
     return elements;
 };
 
-const buildBookCover = (): Section[] => [
+const buildBookCover = (coverImage: DocxImage | null): Section[] => [
     new Paragraph({ text: 'My Recipes', heading: HeadingLevel.HEADING_1, spacing: { before: 2000, after: 300 } }),
+    ...(coverImage ? [imageParagraph(coverImage, 450)] : []),
     new Paragraph({
         children: [new TextRun({ text: `Generated ${new Date().toLocaleDateString()}` })],
         spacing: { after: 400 },
@@ -361,7 +362,7 @@ export const exportToWord = async (
     };
     const sections: Section[] = [];
 
-    if (bookAppendices) sections.push(...buildBookCover());
+    if (bookAppendices) sections.push(...buildBookCover(await fetchMediaImage('frontpage.jpg')));
     if (bookAppendices || recipesToExport.length > 1) {
         sections.push(
             new TableOfContents('Table of Contents', { headingStyleRange: '1-3', hyperlink: true }),
