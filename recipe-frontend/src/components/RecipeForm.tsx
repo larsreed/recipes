@@ -26,6 +26,7 @@ interface Recipe {
     matchFor?: string;
     categories?: string;
     imageFileName?: string;
+    timeEstimate?: number;
     ingredients: Ingredient[];
     source?: Source;
     attachments: Attachment[];
@@ -80,6 +81,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
     const [categories, setCategories] = useState(recipe?.categories?.split('.').map(tag => tag.trim()).filter(tag => tag) || null);
     const [notes, setNotes] = useState(recipe?.notes || '');
     const [imageFileName, setImageFileName] = useState(recipe?.imageFileName || '');
+    const [timeEstimate, setTimeEstimate] = useState<number | null>(recipe?.timeEstimate ?? null);
     const [ingredients, setIngredients] = useState<Ingredient[]>(
         recipe?.ingredients || [{ preamble: undefined, amount: undefined, prefix: undefined, name: '', instruction: undefined, measure: undefined }]
     );
@@ -144,6 +146,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
         setCategories(null);
         setNotes('');
         setImageFileName('');
+        setTimeEstimate(null);
         setIngredients([]);
     }
 
@@ -163,6 +166,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             setCategories(recipe.categories?.split(',').map(tag => tag.trim()).filter(tag => tag) || null);
             setNotes(recipe.notes || '');
             setImageFileName(recipe.imageFileName || '');
+            setTimeEstimate(recipe.timeEstimate ?? null);
             setImagePreviewLoadFailed(false);
             setIngredients(recipe.ingredients || []);
             setSubrecipes(recipe.subrecipes || []);
@@ -333,6 +337,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             rating,
             notes,
             imageFileName,
+            timeEstimate,
             ingredients
         }));
         try {
@@ -361,6 +366,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             setCategories(response.data.categories?.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag) || null);
             setNotes(response.data.notes || '');
             setImageFileName(response.data.imageFileName || '');
+            setTimeEstimate(response.data.timeEstimate ?? null);
             setIngredients(response.data.ingredients || []);
             setSubrecipes(response.data.subrecipes || []);
             setAttachments(response.data.attachments || []);
@@ -398,6 +404,7 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
             rating,
             notes,
             imageFileName: imageFileName.trim() || null,
+            timeEstimate,
             attachments,
             subrecipes: subrecipes.map(subrecipe => subrecipe.id)
         };
@@ -472,6 +479,15 @@ function RecipeForm({ recipe, onCancel, onRecipeSaved }: RecipeFormProps) {
                                value={rating ?? ''}
                                onChange={(e) => handleChange(setRating, parseInt(e.target.value))}
                                placeholder="1-6"
+                        />
+                    </div>
+                    <div className="form-field">
+                        <label>Time estimate (minutes)</label>
+                        <input type="number"
+                               min="0"
+                               value={timeEstimate ?? ''}
+                               onChange={(e) => handleChange(setTimeEstimate, e.target.value === '' ? null : parseInt(e.target.value))}
+                               placeholder="Minutes to cook"
                         />
                     </div>
                 </div>

@@ -37,6 +37,7 @@ export interface Recipe {
     matchFor?: string;
     categories: string;
     imageFileName?: string;
+    timeEstimate?: number;
     ingredients: Ingredient[];
     attachments: Attachment[];
     instructions?: string;

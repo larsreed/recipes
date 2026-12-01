@@ -171,9 +171,10 @@ class RecipeImportService(
                 wineTips = r[11].unescapeNewlines(),
                 matchFor = r[12].unescapeNewlines(),
                 categories = r[13],
-                imageFileName = r.columns.getOrNull(14)?.trim()?.ifBlank { null }
-            )
-            currentRecipe = recipe
+                imageFileName = r.columns.getOrNull(14)?.trim()?.                ifBlank { null },
+                                timeEstimate = r.columns.getOrNull(15)?.trim()?.toIntOrNull()
+                            )
+                            currentRecipe = recipe
             currentRecipeStartLine = r.lineNo
 
             val sourceId = sourceIdsByName[r[9]]

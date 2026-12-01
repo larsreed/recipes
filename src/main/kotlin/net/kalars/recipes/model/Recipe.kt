@@ -47,10 +47,11 @@ data class Recipe(
     var attachments: MutableList<Attachment> = mutableListOf(),
 
     var sourceId: Long? = null,
+    var timeEstimate: Int? = null,
 ) {
     @ManyToOne @JoinColumn(name = "sourceId", insertable = false, updatable = false)
     var source: Source? = null
 
     constructor() : this(0, "", 0, null, null, null, null, null,
-        null, false, null, null, null, null, mutableListOf(), mutableListOf(), mutableListOf(), null)
+        null, false, null, null, null, null, mutableListOf(), mutableListOf(), mutableListOf(), null, null)
 }

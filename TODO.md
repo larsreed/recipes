@@ -1,6 +1,6 @@
 # TODO
 
-1. add timing to recipes and subrecipes, and show in print view
+1. remove pageref from recipe list
 2. add footer with page numbers in full book export 
 3. add frontpage.jpg to front page of full book export
 4. make it possible to reorder recipes and subrecipes in the print view, and also different number of people for each recipe (to avoid large desserts...)

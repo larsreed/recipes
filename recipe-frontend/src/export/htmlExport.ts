@@ -67,6 +67,7 @@ const renderRecipe = (recipe: Recipe, topRecipe: boolean, guests: number, anchor
         ` : ''}
         <div class="attachments">${renderAttachments(recipe)}</div>
         ${recipe.source ? `<p><em>Source</em>: ${recipe.source.name}${recipe.pageRef ? ` p.${recipe.pageRef}` : ''}</p>` : ''}
+        ${recipe.timeEstimate ? `<p><em>Time estimate</em>: ${recipe.timeEstimate} min</p>` : ''}
         ${recipe.wineTips ? `<div>${marked('*Wine tips*: ' + recipe.wineTips)}</div>` : ''}
         ${recipe.notes ? `<div>${marked('*Notes*: ' + recipe.notes)}</div>` : ''}
         ${recipe.instructions ? `<div class="instructions">${marked(recipe.instructions)}</div>` : ''}

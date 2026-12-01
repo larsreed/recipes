@@ -124,11 +124,20 @@ You can also link one picture file to each source by filename:
 - Source import/export lines now support an optional trailing
   `ImageFileName` field
 
-The recipe import/export format now includes the optional
-`ImageFileName` field on `Recipe` lines:
+## Import / export
+
+The import/export format is a simple text file with `TAB`-separated fields. The first line can be a comment header with field names. Lines starting with `#` are comments.
+
+File format:
 
 ```text
-Recipe	Name	IsSubrecipe	People	...	Categories	ImageFileName
 Source	Name	Authors	Info	Title	ImageFileName
-```
 
+Recipe	Name	IsSubrecipe	People	Rating?	Served?	Instructions?	Closing?	Notes?	Source?	PageRef?	WineTips?	MatchFor?	Categories?	ImageFileName?	TimeEstimate?
+Ingredient	Preamble?	Amount?	Measure?	Prefix?	Name	Instruction?
+Subrecipe	Name
+Attachment	FileName	Base64Content
+
+Conversion	From	To	Factor	Description?	Preferred
+Temperature	C	AppliesTo	Description?
+```

@@ -64,6 +64,7 @@ class RecipeService(
         existingRecipe.matchFor = recipe.matchFor
         existingRecipe.categories = recipe.categories
         existingRecipe.imageFileName = recipe.imageFileName
+        existingRecipe.timeEstimate = recipe.timeEstimate
 
         existingRecipe.ingredients.clear()
         recipe.ingredients.forEachIndexed { index, ingredientDto ->

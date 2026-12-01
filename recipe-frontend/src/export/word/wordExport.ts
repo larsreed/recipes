@@ -178,6 +178,7 @@ const buildRecipeSection = async (recipe: Recipe, topLevel: boolean, ctx: Export
     const source = sourceLine(recipe, ctx);
     if (source) elements.push(source);
     if (recipe.rating) elements.push(metaParagraph('Rating: ', String(recipe.rating)));
+    if (recipe.timeEstimate) elements.push(metaParagraph('Time estimate: ', `${recipe.timeEstimate} min`));
     if (recipe.wineTips) elements.push(...markdownToDocx('*Wine tips*: ' + unquoteCsv(recipe.wineTips)));
     if (recipe.matchFor) elements.push(...markdownToDocx('*Match for*: ' + unquoteCsv(recipe.matchFor)));
     if (recipe.categories) elements.push(metaParagraph('Categories: ', recipe.categories.replace(/,/g, ' ')));

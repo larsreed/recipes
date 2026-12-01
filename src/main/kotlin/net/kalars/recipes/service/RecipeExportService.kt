@@ -68,7 +68,7 @@ class RecipeExportService(
         append("# Format (\\n for newline, TAB-separated)\n")
         append("# '#' Comment\n")
         append("# 'Source'\tName\tAuthors\tInfo\tTitle?\tImageFileName?\n")
-        append("# 'Recipe'\tName\tIsSubrecipe:bool\tPeople:int\tRating?:0-6\tServed?\tInstructions?\tClosing?\tNotes?\tSource?\tPageRef?\tWineTips?\tMatchFor?\tCategories?\tImageFileName?\n")
+        append("# 'Recipe'\tName\tIsSubrecipe:bool\tPeople:int\tRating?:0-6\tServed?\tInstructions?\tClosing?\tNotes?\tSource?\tPageRef?\tWineTips?\tMatchFor?\tCategories?\tImageFileName?\tTimeEstimate?(min)\n")
         append("# 'Ingredient'\tPreamble?\tAmount?:float\tMeasure?\tPrefix?\tName\tInstruction?\n")
         append("# 'Subrecipe'\tName\n")
         append("# 'Attachment'\tFileName\tBase64Content\n")
@@ -86,7 +86,7 @@ class RecipeExportService(
             "${recipe.served.escaped()}\t${recipe.instructions.escaped()}\t${recipe.closing.escaped()}\t" +
             "${recipe.notes.escaped()}\t${recipe.source?.name ?: ""}\t${recipe.pageRef.escaped()}\t" +
             "${recipe.wineTips.escaped()}\t${recipe.matchFor.escaped()}\t${recipe.categories ?: ""}\t" +
-            "${recipe.imageFileName.escaped()}\n")
+            "${recipe.imageFileName.escaped()}\t${recipe.timeEstimate ?: ""}\n")
 
         recipe.subrecipes.forEach { append("Subrecipe\t${it.name.escaped()}\n") }
         recipe.ingredients.forEach { appendIngredient(it) }
