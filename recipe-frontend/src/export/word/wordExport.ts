@@ -1,7 +1,7 @@
 import {
     Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell,
     BorderStyle, WidthType, PageBreak, TableLayoutType, TableOfContents,
-    ImageRun, InternalHyperlink, Bookmark, PageReference, type ParagraphChild,
+    ImageRun, InternalHyperlink, Bookmark, PageReference, Footer, PageNumber, AlignmentType, type ParagraphChild,
 } from 'docx';
 import { saveAs } from 'file-saver';
 import type { Conversion, Recipe, Source, Temperature } from '../../types';
@@ -333,7 +333,17 @@ const createDocument = (children: Section[]) => new Document({
             headingStyle('Heading3', 'Heading 3', ACCENT_COLOR, 24, 160, 80),
         ],
     },
-    sections: [{ children }],
+    sections: [{
+        footers: {
+            default: new Footer({
+                children: [new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [new TextRun({ children: [PageNumber.CURRENT] })],
+                })],
+            }),
+        },
+        children,
+    }],
 });
 
 // Builds a .docx and triggers a download. With bookAppendices the result is a full recipe book
