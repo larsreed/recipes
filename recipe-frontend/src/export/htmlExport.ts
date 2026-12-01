@@ -1,7 +1,7 @@
 import { marked } from 'marked';
 import './markedConfig';
 import { mediaUrl } from '../api/recipesApi';
-import type { Recipe, ShoppingListItem } from '../types';
+import type { PrintItem, Recipe, ShoppingListItem } from '../types';
 import { printStyles, shoppingListStyles } from './htmlStyles';
 import { formatAmount, scaledAmount } from './scaling';
 
@@ -40,7 +40,7 @@ const renderIngredients = (recipe: Recipe, guests: number) => recipe.ingredients
     </tr>
 `).join('');
 
-const renderSubrecipeRows = (recipe: Recipe) => (recipe.subrecipes ?? []).map(subrecipe => `
+const renderSubrecipeRows = (subitems: PrintItem[]) => subitems.map(({ recipe: subrecipe }) => `
     <tr class="ingredient">
         <td class="ingredient-cell">
             ${marked(subrecipe.name)}
@@ -51,7 +51,8 @@ const renderSubrecipeRows = (recipe: Recipe) => (recipe.subrecipes ?? []).map(su
 `).join('');
 
 // anchorIndex, when given, makes the heading a link target for the table of contents.
-const renderRecipe = (recipe: Recipe, topRecipe: boolean, guests: number, anchorIndex?: number): string => {
+const renderRecipe = (item: PrintItem, topRecipe: boolean, anchorIndex?: number): string => {
+    const { recipe, guests, subitems } = item;
     const idAttr = anchorIndex === undefined ? '' : ` id="recipe-${anchorIndex}"`;
     const heading = recipe.subrecipe
         ? `<h3${idAttr}>» ${recipe.name}</h3>`
@@ -74,32 +75,32 @@ const renderRecipe = (recipe: Recipe, topRecipe: boolean, guests: number, anchor
         ${recipe.subrecipe ? '<h4>Ingredients</h4>' : '<h3>Ingredients</h3>'}
         <table class="noborder">
             ${renderIngredients(recipe, guests)}
-            ${renderSubrecipeRows(recipe)}
+            ${renderSubrecipeRows(subitems)}
         </table>
         <div class="instructions">${marked(recipe.closing ?? '')}</div>
-        ${(recipe.subrecipes ?? []).map(subrecipe => renderRecipe(subrecipe, false, guests)).join('')}
+        ${subitems.map(subitem => renderRecipe(subitem, false)).join('')}
     </div>
 `;
 };
 
-const renderToc = (recipes: Recipe[]) => recipes.length > 1 ? `
+const renderToc = (items: PrintItem[]) => items.length > 1 ? `
     <div class="toc">
         <h2>Table of Contents</h2>
         <ul>
-            ${recipes.map((r, i) => `<li><a href="#recipe-${i}">${r.name}</a></li>`).join('')}
+            ${items.map((item, i) => `<li><a href="#recipe-${i}">${item.recipe.name}</a></li>`).join('')}
         </ul>
     </div>
 ` : '';
 
-export const buildRecipesHtml = (recipes: Recipe[], guests: number, title: string): string => `
+export const buildRecipesHtml = (items: PrintItem[], title: string): string => `
 <html lang="en">
 <head>
     <title>${title}</title>
     <style>${printStyles}</style>
 </head>
 <body>
-    ${renderToc(recipes)}
-    ${recipes.map((recipe, i) => renderRecipe(recipe, true, guests, i)).join('')}
+    ${renderToc(items)}
+    ${items.map((item, i) => renderRecipe(item, true, i)).join('')}
 </body>
 </html>
 `;

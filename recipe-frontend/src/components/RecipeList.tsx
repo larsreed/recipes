@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import Modal from 'react-modal';
 import PromptDialog from './PromptDialog.tsx';
+import PrintSetupDialog from './PrintSetupDialog.tsx';
 import RecipeTable from './RecipeTable.tsx';
 import * as api from '../api/recipesApi';
 import { buildRecipesHtml, buildShoppingListHtml, downloadHtml, openInNewWindow } from '../export/htmlExport';
@@ -9,7 +10,7 @@ import { exportToWord } from '../export/word/wordExport';
 import { useDisclosure } from '../hooks/useDisclosure';
 import { useRecipeImport } from '../hooks/useRecipeImport';
 import { useRecipeSort } from '../hooks/useRecipeSort';
-import type { Recipe } from '../types';
+import type { PrintItem, Recipe } from '../types';
 
 Modal.setAppElement('#root');
 
@@ -34,6 +35,7 @@ function RecipeList() {
     const [includeSubrecipes, setIncludeSubrecipes] = useState(false);
     const [categoryFilter, setCategoryFilter] = useState('');
     const [apiError, setApiError] = useState<string | null>(null);
+    const [printSetupRecipes, setPrintSetupRecipes] = useState<Recipe[] | null>(null);
     const [exportPreviewHtml, setExportPreviewHtml] = useState<string | null>(null);
 
     const sourceModal = useDisclosure();
@@ -193,18 +195,15 @@ function RecipeList() {
     };
 
     const handleExportView = (singleRecipe?: Recipe) => {
-        const guests = promptGuests();
-        if (!guests) {
-            alert('Please enter a valid number of guests.');
-            return;
-        }
-        const html = buildRecipesHtml(
-            singleRecipe ? [singleRecipe] : recipesToExport,
-            guests,
-            singleRecipe ? singleRecipe.name : 'All Recipes',
-        );
+        setPrintSetupRecipes(singleRecipe ? [singleRecipe] : recipesToExport);
+    };
+
+    const handlePrintConfirmed = (items: PrintItem[]) => {
+        const single = items.length === 1;
+        const html = buildRecipesHtml(items, single ? items[0].recipe.name : 'All Recipes');
+        setPrintSetupRecipes(null);
         openInNewWindow(html);
-        if (!singleRecipe) setExportPreviewHtml(html);
+        if (!single) setExportPreviewHtml(html);
     };
 
     const handleExportWord = async () => {
@@ -374,6 +373,13 @@ function RecipeList() {
                 onView={handleExportView}
                 onDelete={deleteRecipe}
             />
+            {printSetupRecipes !== null && (
+                <PrintSetupDialog
+                    recipes={printSetupRecipes}
+                    onConfirm={handlePrintConfirmed}
+                    onCancel={() => setPrintSetupRecipes(null)}
+                />
+            )}
             {exportPreviewHtml !== null && (
                 <PromptDialog
                     message="Do you want to export the recipes to a file?"

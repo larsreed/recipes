@@ -23,6 +23,13 @@ export interface Source {
     imageFileName?: string;
 }
 
+// A recipe in the print view with its own number of people and ordered subrecipes.
+export interface PrintItem {
+    recipe: Recipe;
+    guests: number;
+    subitems: PrintItem[];
+}
+
 export interface Recipe {
     id: number;
     name: string;

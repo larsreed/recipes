@@ -542,6 +542,43 @@ label {
   box-shadow: var(--shadow-md);
 }
 
+.print-setup {
+  max-width: 700px;
+  text-align: left;
+}
+
+.print-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.print-setup-name {
+  flex: 1;
+}
+
+.print-setup-row input {
+  width: 4.5rem;
+}
+
+.prompt-dialog-content.print-setup .print-setup-row button {
+  padding: 0.25rem 0.6rem;
+  margin: 0;
+  font-size: 0.875rem;
+  background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+}
+
+.prompt-dialog-content.print-setup .print-setup-row button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.print-setup-actions {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
 .prompt-dialog-content button:last-child {
   background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
 }
