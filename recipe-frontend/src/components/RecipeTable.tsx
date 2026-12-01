@@ -18,7 +18,6 @@ const COLUMNS: { key: SortKey; label: string }[] = [
     { key: 'name', label: 'Name' },
     { key: 'served', label: 'Served' },
     { key: 'source', label: 'Source' },
-    { key: 'pageRef', label: 'Page' },
     { key: 'rating', label: 'Rating' },
     { key: 'categories', label: 'Categories' },
 ];
@@ -60,7 +59,6 @@ function RecipeTable({
                     </td>
                     <td>{recipe.served}</td>
                     <td>{recipe.source ? recipe.source.name : ''}</td>
-                    <td>{recipe.pageRef}</td>
                     <td className="center">{recipe.rating}</td>
                     <td>{recipe.categories}</td>
                     <td>
