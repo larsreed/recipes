@@ -75,6 +75,12 @@ export const printStyles = `
         margin: 0 0 12px 16px;
         text-align: center;
     }
+    .recipe .ingredients-heading {
+        clear: both;
+    }
+    .ingredients-table {
+        width: 100%;
+    }
     .recipe-media img {
         width: 100%;
         max-width: 220px;

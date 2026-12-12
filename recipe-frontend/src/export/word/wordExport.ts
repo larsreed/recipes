@@ -148,7 +148,7 @@ const ingredientTable = (recipe: Recipe, ctx: ExportContext): Table | null => {
     if (ingredientRows.length === 0 && subrecipeRows.length === 0) return null;
     return new Table({
         rows: [...ingredientRows, ...subrecipeRows],
-        width: { size: 0, type: WidthType.AUTO },
+        width: { size: 100, type: WidthType.PERCENTAGE },
         layout: TableLayoutType.AUTOFIT,
         borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER },
     });
@@ -172,18 +172,44 @@ const buildRecipeSection = async (recipe: Recipe, topLevel: boolean, ctx: Export
     }));
 
     const recipeImage = await fetchMediaImage(recipe.imageFileName);
-    if (recipeImage) elements.push(imageParagraph(recipeImage, 360));
 
-    if (recipe.served) elements.push(metaParagraph('Served: ', unquoteCsv(recipe.served)));
+    const intro: Paragraph[] = [];
+    if (recipe.served) intro.push(metaParagraph('Served: ', unquoteCsv(recipe.served)));
     const source = sourceLine(recipe, ctx);
-    if (source) elements.push(source);
-    if (recipe.rating) elements.push(metaParagraph('Rating: ', String(recipe.rating)));
-    if (recipe.timeEstimate) elements.push(metaParagraph('Time estimate: ', `${recipe.timeEstimate} min`));
-    if (recipe.wineTips) elements.push(...markdownToDocx('*Wine tips*: ' + unquoteCsv(recipe.wineTips)));
-    if (recipe.matchFor) elements.push(...markdownToDocx('*Match for*: ' + unquoteCsv(recipe.matchFor)));
-    if (recipe.categories) elements.push(metaParagraph('Categories: ', recipe.categories.replace(/,/g, ' ')));
-    if (recipe.notes) elements.push(...markdownToDocx('*Notes*: ' + unquoteCsv(recipe.notes)));
-    if (recipe.instructions) elements.push(...markdownToDocx(unquoteCsv(recipe.instructions)));
+    if (source) intro.push(source);
+    if (recipe.rating) intro.push(metaParagraph('Rating: ', String(recipe.rating)));
+    if (recipe.timeEstimate) intro.push(metaParagraph('Time estimate: ', `${recipe.timeEstimate} min`));
+    if (recipe.wineTips) intro.push(...markdownToDocx('*Wine tips*: ' + unquoteCsv(recipe.wineTips)));
+    if (recipe.matchFor) intro.push(...markdownToDocx('*Match for*: ' + unquoteCsv(recipe.matchFor)));
+    if (recipe.categories) intro.push(metaParagraph('Categories: ', recipe.categories.replace(/,/g, ' ')));
+    if (recipe.notes) intro.push(...markdownToDocx('*Notes*: ' + unquoteCsv(recipe.notes)));
+    if (recipe.instructions) intro.push(...markdownToDocx(unquoteCsv(recipe.instructions)));
+
+    if (recipeImage) {
+        // Picture beside the intro text; the table ends before the ingredient list so that gets the full width.
+        const layoutCell = (children: Paragraph[], percent: number) =>
+            new TableCell({
+                children,
+                borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER },
+                width: { size: percent, type: WidthType.PERCENTAGE },
+            });
+        elements.push(new Table({
+            rows: [new TableRow({
+                children: [
+                    layoutCell(intro.length ? intro : [new Paragraph({})], 65),
+                    layoutCell([imageParagraph(recipeImage, 180)], 35),
+                ],
+            })],
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            layout: TableLayoutType.FIXED,
+            borders: {
+                top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER,
+                insideHorizontal: NO_BORDER, insideVertical: NO_BORDER,
+            },
+        }));
+    } else {
+        elements.push(...intro);
+    }
 
     elements.push(new Paragraph({
         children: [new TextRun({ text: 'Ingredients', bold: true, size: 24 })],

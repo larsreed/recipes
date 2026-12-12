@@ -72,8 +72,8 @@ const renderRecipe = (item: PrintItem, topRecipe: boolean, anchorIndex?: number)
         ${recipe.wineTips ? `<div>${marked('*Wine tips*: ' + recipe.wineTips)}</div>` : ''}
         ${recipe.notes ? `<div>${marked('*Notes*: ' + recipe.notes)}</div>` : ''}
         ${recipe.instructions ? `<div class="instructions">${marked(recipe.instructions)}</div>` : ''}
-        ${recipe.subrecipe ? '<h4>Ingredients</h4>' : '<h3>Ingredients</h3>'}
-        <table class="noborder">
+        ${recipe.subrecipe ? '<h4 class="ingredients-heading">Ingredients</h4>' : '<h3 class="ingredients-heading">Ingredients</h3>'}
+        <table class="noborder ingredients-table">
             ${renderIngredients(recipe, guests)}
             ${renderSubrecipeRows(subitems)}
         </table>
